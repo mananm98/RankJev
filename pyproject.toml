@@ -1,0 +1,17 @@
+[project]
+name = "rankjev"
+version = "0.1.0"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "torch>=2.6",
+    "transformers>=5.0,<6",
+    "peft>=0.18",
+    "pyyaml",
+    "modal>=1.2",
+    "requests",
+    "pyarrow>=26.0.1",
+]
+[dependency-groups]
+dev = ["pytest","ruff"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
