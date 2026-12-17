@@ -4,7 +4,13 @@ Instructions for AI coding agents working in **RankJev**.
 
 ## Project Goal
 
-RankJev isolates whether letting candidate passages compare against each other (`listwise` / V1 `SetHead`) improves reranking over independent scoring (`pointwise` / V0 linear head) on the same `Qwen/Qwen3-0.6B` backbone, and measures how often reordering or adding a distractor flips preferences between existing passages. See `EXPERIMENT.md` and `DATASET.md` for full protocols.
+RankJev isolates whether letting candidate passages compare against each other (`listwise` / V1 `SetHead`) improves reranking over independent scoring (`pointwise` / V0 linear head) on the same `Qwen/Qwen3-0.6B` backbone, and measures how often reordering or adding a distractor flips preferences between existing passages. **`EXPERIMENT.md` is the soul of the repo** — read it first, along with `DATASET.md` and `TRACKER.md`.
+
+## Git Workflow & Living Docs
+
+- **Always use a new branch:** Every new change must be made on a new descriptive branch (e.g., `feat/...`, `exp/...`, `fix/...`, `docs/...`), never committed directly to `main`.
+- **Update `EXPERIMENT.md` whenever the experiment changes:** Because `EXPERIMENT.md` is the soul of the repo, any change to the hypothesis, architecture, training objective, dataset/splits, baselines, or evaluation protocol **must** update `EXPERIMENT.md` in the same branch.
+- **Update `TRACKER.md` as work progresses:** Log completed milestones, pilot/full run results (with seeds, commands, and costs), key decisions, and remaining next steps in `TRACKER.md`.
 
 ## Environment & Commands
 
@@ -24,6 +30,9 @@ uv run ruff check .
 
 ## Repository Layout
 
+- `EXPERIMENT.md` — **the soul of the repo**: research question, experimental design, evaluation protocol, and decision rules.
+- `DATASET.md` — ranked dataset choices, leak checks, and teacher pilot results.
+- `TRACKER.md` — chronological progress log of milestones, runs, decisions, and open next steps.
 - `rankjev/model.py` — `pack()` branched attention mask with per-branch position reset, `SetHead` (V1), and `Ranker` (20-layer Qwen3-0.6B + LoRA on last 4 layers' `q_proj`/`v_proj`).
 - `rankjev/supervision.py` — `ranking_loss()` (`selected` 1-hot CE vs. `teacher` temperature-scaled softmax CE) and `pair_agreement()`.
 - `rankjev/train.py` — deterministic training/dev loop writing adapters, `head.pt`, and `metrics.json` under `runs/`.
