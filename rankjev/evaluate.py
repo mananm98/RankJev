@@ -27,7 +27,12 @@ def check(path, count):
     # Audit order sensitivity without low-precision attention rounding.
     model.float().eval()
     tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
-    rows = Path("data/dev.jsonl").read_text().splitlines()
+    rows = (
+        (Path(cfg.get("data", "data")) / "dev.jsonl")
+        .read_text()
+        .rstrip("\n")
+        .split("\n")
+    )
     random.Random(42).shuffle(rows)
     if not 1 <= count < len(rows):
         raise ValueError("Reserve one row for a distractor")

@@ -2,7 +2,19 @@
 
 Does comparing passages improve ranking, and how often does an extra candidate change a preference between existing passages?
 
-## Local pilot
+## Ranked data
+
+See [dataset choices and a real example](DATASET.md). The commands below train both scoring heads on a four-query smoke test with all eight teacher scores. Add `--target selected` to either training command to run the matched single-label control.
+
+```sh
+uv sync --frozen
+uv run python scripts/prepare_ranked.py
+uv run pytest -q
+uv run python -m rankjev.train pointwise --data data/ranked --limit 128
+uv run python -m rankjev.train listwise --data data/ranked --limit 128
+```
+
+## Original single-label pilot
 
 Run from this directory with uv. The first run downloads public model weights and the MS MARCO QA training shard.
 
@@ -35,6 +47,6 @@ The [MS MARCO QA v1.1 training split](https://huggingface.co/datasets/microsoft/
 
 ## Modal
 
-`uv run modal run cloud/benchmark.py` incurs charges. One A100-80GB runs both variants sequentially with 32 training groups and eight validation groups each. Only those public samples and the rankjev package are uploaded. The remote function times out after 600 seconds with retries disabled. This limits runtime, not account spending. Remote checkpoints are ephemeral. The local pilot JSON records training throughput excluding the first step, peak allocated GPU memory, and development metrics. It excludes container startup, data loading, validation and checkpoint time from throughput.
+`uv run modal run --profile manan-mehta2 cloud/benchmark.py --ranked` incurs charges. One A100-80GB runs both variants sequentially with 32 training groups and eight validation groups each. Only those public samples and the rankjev package are uploaded. The remote function times out after 600 seconds with retries disabled. This limits runtime, not account spending. Remote checkpoints are ephemeral. The local pilot JSON records training throughput excluding the first step, peak allocated GPU memory, and development metrics. It excludes container startup, data loading, validation and checkpoint time from throughput.
 
 References include [BEV](https://github.com/avbiswas/bev-train) and [SearchJev](https://github.com/EvoScientist/SearchJev).

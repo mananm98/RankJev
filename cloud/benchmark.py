@@ -20,35 +20,36 @@ image = (
     cpu=(2, 4),
     memory=(8192, 16384),
 )
-def pilot(samples):
+def pilot(samples, data, target):
     from pathlib import Path
 
     import torch
 
     from rankjev.train import run
 
-    Path("data").mkdir(exist_ok=True)
+    Path(data).mkdir(exist_ok=True, parents=True)
     for name, s in samples.items():
-        Path("data", name + ".jsonl").write_text(s)
+        Path(data, name + ".jsonl").write_text(s)
     results = []
     for mode in ["pointwise", "listwise"]:
         torch.cuda.reset_peak_memory_stats()
-        results.append(run(mode, steps=32, limit=128, dev=8))
+        results.append(run(mode, steps=32, limit=128, dev=8, data=data, target=target))
         torch.cuda.empty_cache()
     return results
 
 
 @app.local_entrypoint()
-def main():
+def main(ranked: bool = False, selected: bool = False):
     import itertools
     import json
     import time
     from pathlib import Path
 
+    data = "data/ranked" if ranked else "data"
     samples = {}
     for name, n in [("train", 32), ("dev", 8)]:
-        with open(f"data/{name}.jsonl") as f:
+        with open(f"{data}/{name}.jsonl") as f:
             samples[name] = "".join(itertools.islice(f, n))
-    results = pilot.remote(samples)
+    results = pilot.remote(samples, data, "selected" if selected else "auto")
     Path("runs").mkdir(exist_ok=True)
     Path(f"runs/pilot-{time.time_ns()}.json").write_text(json.dumps(results, indent=2))

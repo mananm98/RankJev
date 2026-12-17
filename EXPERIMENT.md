@@ -9,7 +9,7 @@ RANKJEV   /   Does comparing passages improve ranking?
 =============================================================
 
 01   TRAIN TWO MODELS
-     MS MARCO QA  |  10,000 train  |  256 dev  |  MRR@8
+     MS MARCO  |  10,000 train  |  256 dev  |  8 scores per query
 
                One query + eight passages
                  Same Qwen3-0.6B weights
@@ -69,7 +69,7 @@ Keep the first 20 layers, LoRA on the last four, passage limit (128 tokens), que
 
 ## 2. Separate training labels from human judgments
 
-**Training and development.** [The preparation script](scripts/prepare_data.py) takes the first 10,256 eligible unique queries from [MS MARCO QA v1.1](https://huggingface.co/datasets/microsoft/ms_marco). Each group contains one selected passage and seven randomly sampled, distinct unselected passages from that query. Unselected passages may still be useful. We know which passage was selected but have no ordering for the other seven.
+**Training and development.** Use [ranked MS MARCO groups](DATASET.md) for both V0 and V1. Compare two targets on the exact same passages. The control learns the selected index. The second objective learns a distribution over all eight passages from BGE and GTE scores. Run each architecture under each objective. Report teacher pair agreement and selected-passage MRR@8 separately. The original QA pilot uses different inputs, so exclude it from this comparison.
 
 **Data sufficiency.** Train each model once on 10K groups and check development performance at 1K, 3K and 10K updates. Measure MRR@8 on the same 256 development queries. If performance is still climbing at 10K, expand training. If it flattens, check label quality and repeat across seeds before concluding more data would not help.
 
@@ -106,5 +106,5 @@ Compare raw score gaps because softmax probabilities change when the list grows.
 The [Modal pilot](cloud/benchmark.py) verified 32 updates per model and eight validation queries. The [current evaluator](rankjev/evaluate.py) tests reversal and an unjudged extra passage. Neither establishes ranking quality.
 
 - [ ] Add persistent checkpoints and resume support on Modal. Record seeds, data hashes, cost and per-query scores.
-- [ ] Run one matched 10K training pass per model. Repeat promising results across seeds before drawing conclusions.
+- [ ] Run one matched 10K training pass per model and objective. Repeat promising results across seeds before drawing conclusions.
 - [ ] Build the judged test sets, freeze the protocol and report quality, stability and latency together.
